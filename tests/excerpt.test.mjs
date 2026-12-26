@@ -1,19 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {routeExcerpt} from 'vivia-core/parser/excerpt'
 
 const lines = (...body) => Object.freeze(['題名', ...body].map(text => Object.freeze({text})))
 const read = name => readFileSync(new URL('../'+name,import.meta.url))
 
-test('the release is one portable, dependency-free ESM entry',async () => {
+test('the excerpt entry remains a portable, dependency-free ESM module',async () => {
   const bytes=read('packages/parser/excerpt.js')
-  const {name,version}=JSON.parse(read('package.json'))
-  assert.deepEqual(JSON.parse(read('manifest.json')),{
-    schema:1,name,version,entry:'packages/parser/excerpt.js',export:'routeExcerpt',file:'excerpt.js',
-    bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')
-  })
   assert.doesNotMatch(bytes.toString(),/\b(?:import|require|document|window|location|process|localStorage|fetch)\b/)
   const mod=await import('data:text/javascript;base64,'+bytes.toString('base64'))
   assert.deepEqual(Object.keys(mod),['routeExcerpt'])

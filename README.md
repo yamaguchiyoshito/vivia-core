@@ -1,8 +1,8 @@
 # vivia-core
 
-vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。最初の配布単位は [routeExcerpt](packages/parser/excerpt.js)。UI、DOM、通信、保存先、記事データへの依存はない。
+vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。一文・抜粋・種子を扱う。UI、DOM、通信、保存先、記事データへの依存はない。
 
-[リリース v0.1.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.1.0) · [配布情報](manifest.json) · [テスト](tests/excerpt.test.mjs)
+[リリース v0.2.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.2.0) · [配布情報](manifest.json) · [テスト](tests)
 
 ## 抜粋の契約
 
@@ -18,8 +18,21 @@ routeExcerpt(rows, 180, 2) // '水面に 小さな波紋'
 
 初版は [Reader 795e7f0 の実装](https://github.com/yamaguchiyoshito/vivia-reader/blob/795e7f0743cfbf5e72f607a848ddc1b9bbc1ace2/apps/reader/src/data/articles.js#L9-L27) を変更せずに抽出した。書架は180文字・2行、地図は260文字・4行を指定する。画像、DOM、記事選択、プロジェクト固有の URL は Reader に残す。
 
+## 一文と種子の契約
+
+| 配布物 | API と責務 |
+| --- | --- |
+| [fragments.js](packages/parser/fragments.js) | `createFragmentParser({minChars,maxChars})` で本文・抜粋から一文を抽出し、IDと原文範囲を保存。索引の検査と抜粋からの復元に対応する。日本語の文区切りが利用できない環境では簡易分割する。 |
+| [seeds.js](packages/model/seeds.js) | `normalizeWord`、`countChars`、`classifySeed` と `createSeedValidator(selection)`。字数・種別・由来の許容範囲を利用側から受け取る。 |
+| [seed-compiler.mjs](packages/parser/node/seed-compiler.mjs) | Node.js 22 専用。原文から種子と出典を採取し、重複を除去してライブラリを生成する。[呼び出し例](tests/compiler.test.mjs) の各判定は利用側が実装する。 |
+| [epistemic-seed.schema.json](packages/model/schemas/epistemic-seed.schema.json) | 種子1件の JSON Schema 2020-12。既存の v1 形式を維持する。 |
+
+原文は `raw.slice(start,end)` で復元する。位置は UTF-16 のコード単位、字数は Unicode コードポイント。行番号は題名を0とし、抜粋では null。JSON Schema は ID 形式や12〜80文字など単体の制約を持つ。実行時検査は従来の ID 受理範囲を維持し、出典の存在・正規化後の重複・位置と本文長・同期モード・接続先も検査する。両方の契約を [試験](tests/seeds.test.mjs) で固定した。
+
+Reader は公開対象、対象外タグ、手動指定、選定、履歴、表示時間を所有する。コアにプロジェクト固有のページ・同期状態・テスト用の実データは含めない。ブラウザ用3モジュールは単独利用可能。Node コンパイラは `../../model/seeds.js` を相対参照する。
+
 ## 配布と更新
 
-Node.js 22 で `npm test` を実行する。依存パッケージのインストールは不要。main の配布対象の更新時に CI が試験し、GitHub Releases に excerpt.js、manifest.json、SHA256SUMS を公開する。既存リリースを上書きせず、ダウンロードしたファイルを再照合する。
+Node.js 22 で `npm ci --ignore-scripts`、`npm test` を実行する。Ajv はスキーマの試験だけで使う。更新時は package.json と package-lock.json の版をそろえ、`npm run manifest` で配布情報を再生成する。
 
-変更時は package.json と manifest.json の版、ファイルサイズと SHA-256 を更新する。利用側で版、コミット、配布ファイルのハッシュを固定し、検証済みのファイルを同梱する。新しいリリースだけで製品が自動的に更新されることはない。
+main の配布対象更新時に CI が GitHub Releases に5ファイルと manifest.json、SHA256SUMS を公開し、再ダウンロードして全バイトを照合する。既存リリースは上書きしない。利用側は版、コミット、配布ファイルのハッシュを固定する。ダウンロード後に `sha256sum -c SHA256SUMS` で確認し、manifest.json の各 `assets[file].path` に配置する。v0.1.0 の抜粋単独配布は継続利用できる。
