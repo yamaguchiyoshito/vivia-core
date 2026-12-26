@@ -1,8 +1,8 @@
 # vivia-core
 
-vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。一文・抜粋・種子・記事間の関係と公開記事の匿名取得を扱う。通信は Node.js の匿名取得モジュールに限定する。UI、保存先、プロジェクト固有のデータは利用側で管理する。
+vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。一文・抜粋・種子・記事間の関係、公開記事の匿名取得、ページ表題の比較とパス生成を扱う。通信は Node.js の匿名取得モジュールに限定する。UI、保存先、プロジェクト固有のデータは利用側で管理する。
 
-[リリース v0.4.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.4.0) · [配布情報](manifest.json) · [テスト](tests)
+[リリース v0.5.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.5.0) · [配布情報](manifest.json) · [テスト](tests)
 
 ## 抜粋の契約
 
@@ -29,7 +29,7 @@ routeExcerpt(rows, 180, 2) // '水面に 小さな波紋'
 
 原文は `raw.slice(start,end)` で復元する。位置は UTF-16 のコード単位、字数は Unicode コードポイント。行番号は題名を0とし、抜粋では null。JSON Schema は ID 形式や12〜80文字など単体の制約を持つ。実行時検査は従来の ID 受理範囲を維持し、出典の存在・正規化後の重複・位置と本文長・同期モード・接続先も検査する。両方の契約を [試験](tests/seeds.test.mjs) で固定した。
 
-Reader は公開対象、対象外タグ、手動指定、選定、履歴、表示時間を所有する。コアにプロジェクト固有のページ・同期状態・テスト用の実データは含めない。ブラウザ用6モジュールは単独利用可能。Node コンパイラは `../../model/seeds.js` を相対参照する。
+Reader は公開対象、対象外タグ、手動指定、選定、履歴、表示時間を所有する。コアにプロジェクト固有のページ・同期状態・テスト用の実データは含めない。ブラウザ用7モジュールは単独利用可能。Node コンパイラは `../../model/seeds.js` を相対参照する。
 
 ## 有向リンクと引用
 
@@ -68,8 +68,24 @@ const lines = await fetchLines(pages.get(id), {project, get: reader.fetchJSON})
 - [public-page.js](packages/cosense/public-page.js) の `fetchLines` は書架向けにID・題名・更新時刻と各行のID・本文を確認する。種子同期では `publicPagePath` を用いて本文を取得し、別途コミットIDを検査する。
 - [合成試験](tests/public-reader.test.mjs) は通信を発生させず、異常時の停止、待機時間、プロジェクト分離を確認する。
 
+## Cosense の表題とページパス
+
+[title.js](packages/cosense/src/title.js) は通信や保存を伴わない。表題の比較と遷移では入力に対する処理が異なる。
+
+```js
+import {canonicalTitle, pagePath} from 'vivia-core/cosense/src/title'
+canonicalTitle('A_B')             // 'A B'
+pagePath('notes', 'A_B')          // '/notes/A_B'
+pagePath('notes', 'A B')          // '/notes/A%20B'
+pagePath('notes', 'A/%2F')        // '/notes/A%2F%252F'
+```
+
+- 比較用の関数は文字列内の各アンダースコアを半角空白に置き換える。大文字小文字、連続空白、全角空白、Unicodeの合成状態を維持する。
+- パスの関数には元の表題を渡す。プロジェクトは英数字、アンダースコア、ハイフンからなる1区間に限る。表題には encodeURIComponent を1回だけ適用する。
+- 利用側は表題の入力検査（空、ドット区間、制御文字など）、許可するオリジンとプロジェクト、排他、認証、書き込み可否を管理する。[表題の試験](tests/title.test.mjs) は合成例で比較とパスを検証する。
+
 ## 配布と更新
 
 Node.js 22 で `npm ci --ignore-scripts`、`npm test` を実行する。Ajv はスキーマの試験だけで使う。更新時は package.json と package-lock.json の版をそろえ、`npm run manifest` で配布情報を再生成する。
 
-main の配布対象更新時に CI が GitHub Releases に9ファイルと manifest.json、SHA256SUMS を公開し、再ダウンロードして全バイトを照合する。既存リリースは上書きしない。利用側は版、コミット、配布ファイルのハッシュを固定する。ダウンロード後に `sha256sum -c SHA256SUMS` で確認し、manifest.json の各 `assets[file].path` に配置する。v0.1.0 の抜粋単独配布は継続利用できる。
+main の配布対象更新時に CI が GitHub Releases に10ファイルと manifest.json、SHA256SUMS を公開し、再ダウンロードして全バイトを照合する。既存リリースは上書きしない。利用側は版、コミット、配布ファイルのハッシュを固定する。ダウンロード後に `sha256sum -c SHA256SUMS` で確認し、manifest.json の各 `assets[file].path` に配置する。v0.1.0 の抜粋単独配布は継続利用できる。

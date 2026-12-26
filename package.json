@@ -1,6 +1,6 @@
 {
   "name": "vivia-core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -12,7 +12,8 @@
     "./graph/relations": "./packages/graph/relations.js",
     "./graph/connections": "./packages/graph/connections.js",
     "./cosense/public-page": "./packages/cosense/public-page.js",
-    "./cosense/node/public-reader": "./packages/cosense/node/public-reader.mjs"
+    "./cosense/node/public-reader": "./packages/cosense/node/public-reader.mjs",
+    "./cosense/src/title": "./packages/cosense/src/title.js"
   },
   "scripts": {
     "manifest": "node tools/manifest.mjs --write",

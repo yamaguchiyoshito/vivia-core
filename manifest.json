@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "name": "vivia-core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "assets": {
     "excerpt.js": {
       "path": "packages/parser/excerpt.js",
@@ -56,6 +56,12 @@
       "export": "./cosense/node/public-reader",
       "bytes": 4536,
       "sha256": "9f2debed0655df17b8317b084bec9e4791d42d137b72ae542c1ec2f2f62fdbec"
+    },
+    "title.js": {
+      "path": "packages/cosense/src/title.js",
+      "export": "./cosense/src/title",
+      "bytes": 462,
+      "sha256": "358cc1770966144546f31de64a10eeb2379c990a3ae5d7aff94b089f87802fa4"
     }
   }
 }
