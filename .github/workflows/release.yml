@@ -1,0 +1,52 @@
+name: Verify and release parser
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['packages/**', 'manifest.json', 'package.json', 'tests/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: core-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish once and compare all downloaded bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version' manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag=v$version
+          bundle="$RUNNER_TEMP/release"
+          mkdir "$bundle"
+          cp packages/parser/excerpt.js manifest.json "$bundle/"
+          (cd "$bundle" && sha256sum excerpt.js manifest.json > SHA256SUMS)
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "$bundle"/* --target "$GITHUB_SHA" \
+              --title "vivia-core $version" --notes "routeExcerpt for browsers and Node.js. See manifest.json and SHA256SUMS."
+          fi
+          gh release download "$tag" -D "$RUNNER_TEMP/download"
+          diff -r "$bundle" "$RUNNER_TEMP/download"
+          (cd "$RUNNER_TEMP/download" && sha256sum -c SHA256SUMS)

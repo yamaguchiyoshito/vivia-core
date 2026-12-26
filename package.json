@@ -1,0 +1,12 @@
+{
+  "name": "vivia-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./parser/excerpt": "./packages/parser/excerpt.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "name": "vivia-core",
+  "version": "0.1.0",
+  "entry": "packages/parser/excerpt.js",
+  "export": "routeExcerpt",
+  "file": "excerpt.js",
+  "bytes": 1107,
+  "sha256": "1188559c6c8f8134fc7aa667d464510d063e48a71fba38a8b21cbe6264046b42"
+}
