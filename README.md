@@ -1,8 +1,8 @@
 # vivia-core
 
-vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。一文・抜粋・種子を扱う。UI、DOM、通信、保存先、記事データへの依存はない。
+vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。一文・抜粋・種子・記事間の関係を扱う。UI、DOM、通信、保存先、記事データへの依存はない。
 
-[リリース v0.2.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.2.0) · [配布情報](manifest.json) · [テスト](tests)
+[リリース v0.3.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.3.0) · [配布情報](manifest.json) · [テスト](tests)
 
 ## 抜粋の契約
 
@@ -29,10 +29,28 @@ routeExcerpt(rows, 180, 2) // '水面に 小さな波紋'
 
 原文は `raw.slice(start,end)` で復元する。位置は UTF-16 のコード単位、字数は Unicode コードポイント。行番号は題名を0とし、抜粋では null。JSON Schema は ID 形式や12〜80文字など単体の制約を持つ。実行時検査は従来の ID 受理範囲を維持し、出典の存在・正規化後の重複・位置と本文長・同期モード・接続先も検査する。両方の契約を [試験](tests/seeds.test.mjs) で固定した。
 
-Reader は公開対象、対象外タグ、手動指定、選定、履歴、表示時間を所有する。コアにプロジェクト固有のページ・同期状態・テスト用の実データは含めない。ブラウザ用3モジュールは単独利用可能。Node コンパイラは `../../model/seeds.js` を相対参照する。
+Reader は公開対象、対象外タグ、手動指定、選定、履歴、表示時間を所有する。コアにプロジェクト固有のページ・同期状態・テスト用の実データは含めない。ブラウザ用5モジュールは単独利用可能。Node コンパイラは `../../model/seeds.js` を相対参照する。
+
+## 有向リンクと引用
+
+[connections.js](packages/graph/connections.js) と [relations.js](packages/graph/relations.js) はブラウザと Node.js で利用できる。合成データによる [契約試験](tests/graph.test.mjs) が解決順と省略位置を固定する。
+
+```js
+import {buildConnections} from './connections.js'
+import {buildRelations} from './relations.js'
+const index = [{id:'a',title:'川',links:['水面']},{id:'b',title:'水面',links:[]}]
+const lines = [{text:'川'},{id:'line1',text:'光が[水面]に届く'}]
+const graph = buildConnections(index,index,[{id:'a'},{id:'b',linked:1}],id=>id==='a'?lines:[])
+const {pages,byId,incoming,outgoing} = buildRelations(index,graph)
+outgoing.get('a').get('b') // ['line1','光が','水面','に届く']
+```
+
+- `buildConnections` は書架を題名索引・メタデータと照合する。題名の完全一致を優先し、正規化後の一致は一意に決まる場合に限る。自己参照と書架外を除外する。本文は呼び出し側が渡す同期関数 `linesFor(id)` で取得する。
+- `citation` は題名とコード・表の内容を飛ばし、最初に一致したリンクの行ID、左64単位、元のラベル、右96単位を返す。位置は UTF-16 単位。該当行がない場合は null で、リンク自体を維持する。
+- `buildRelations` は入力を変更せず書架順にページを複製し、ID索引、被リンク集合、出典別の有向リンクを作る。被リンク集合は入力の linked を引き継ぐ。閲覧可否、類似度、記事の取得、表示、履歴は利用側が決める。
 
 ## 配布と更新
 
 Node.js 22 で `npm ci --ignore-scripts`、`npm test` を実行する。Ajv はスキーマの試験だけで使う。更新時は package.json と package-lock.json の版をそろえ、`npm run manifest` で配布情報を再生成する。
 
-main の配布対象更新時に CI が GitHub Releases に5ファイルと manifest.json、SHA256SUMS を公開し、再ダウンロードして全バイトを照合する。既存リリースは上書きしない。利用側は版、コミット、配布ファイルのハッシュを固定する。ダウンロード後に `sha256sum -c SHA256SUMS` で確認し、manifest.json の各 `assets[file].path` に配置する。v0.1.0 の抜粋単独配布は継続利用できる。
+main の配布対象更新時に CI が GitHub Releases に7ファイルと manifest.json、SHA256SUMS を公開し、再ダウンロードして全バイトを照合する。既存リリースは上書きしない。利用側は版、コミット、配布ファイルのハッシュを固定する。ダウンロード後に `sha256sum -c SHA256SUMS` で確認し、manifest.json の各 `assets[file].path` に配置する。v0.1.0 の抜粋単独配布は継続利用できる。

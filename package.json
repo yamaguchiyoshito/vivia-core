@@ -1,6 +1,6 @@
 {
   "name": "vivia-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -8,7 +8,9 @@
     "./parser/fragments": "./packages/parser/fragments.js",
     "./model/seeds": "./packages/model/seeds.js",
     "./parser/node/seed-compiler": "./packages/parser/node/seed-compiler.mjs",
-    "./model/schemas/epistemic-seed.schema.json": "./packages/model/schemas/epistemic-seed.schema.json"
+    "./model/schemas/epistemic-seed.schema.json": "./packages/model/schemas/epistemic-seed.schema.json",
+    "./graph/relations": "./packages/graph/relations.js",
+    "./graph/connections": "./packages/graph/connections.js"
   },
   "scripts": {
     "manifest": "node tools/manifest.mjs --write",

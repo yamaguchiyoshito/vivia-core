@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createSeedCompiler} from 'vivia-core/parser/node/seed-compiler'
 
-test('ship only the five public assets, with standalone browser modules', async () => {
+test('ship only the seven public assets, with standalone browser modules', async () => {
   const {assets}=JSON.parse(readFileSync(new URL('../manifest.json',import.meta.url)))
-  assert.deepEqual(Object.keys(assets).sort(),['epistemic-seed.schema.json','excerpt.js','fragments.js','seed-compiler.mjs','seeds.js'])
+  assert.deepEqual(Object.keys(assets).sort(),['connections.js','epistemic-seed.schema.json','excerpt.js','fragments.js','relations.js','seed-compiler.mjs','seeds.js'])
   assert.equal(typeof createSeedCompiler,'function')
-  for (const file of ['fragments.js','seeds.js']) {
+  for (const file of ['fragments.js','seeds.js','relations.js','connections.js']) {
     const asset=assets[file]
     const bytes=readFileSync(new URL('../'+asset.path,import.meta.url))
     assert.doesNotMatch(bytes.toString().replace(/^\s*\/\/.*$/gm,''),/\b(?:import|require|document|window|location|process|localStorage|fetch)\b/)

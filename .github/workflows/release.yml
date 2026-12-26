@@ -44,11 +44,11 @@ jobs:
           mkdir "$bundle"
           cp manifest.json "$bundle/"
           while read -r path; do cp "$path" "$bundle/"; done < <(jq -er '.assets[].path' manifest.json)
-          test "$(ls -1 "$bundle" | wc -l)" -eq 6
+          test "$(ls -1 "$bundle" | wc -l)" -eq "$(jq '.assets | length + 1' manifest.json)"
           (cd "$bundle" && sha256sum *.js *.mjs *.json > SHA256SUMS)
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" "$bundle"/* --target "$GITHUB_SHA" \
-              --title "vivia-core $version" --notes "Excerpt, fragments and seed library. Restore the paths listed in manifest.json before importing the Node compiler. Verify SHA256SUMS."
+              --title "vivia-core $version" --notes "Directed links and citations, excerpt, fragments and seeds. Restore the paths listed in manifest.json before importing the Node compiler. Verify SHA256SUMS."
           fi
           gh release download "$tag" -D "$RUNNER_TEMP/download"
           diff -r "$bundle" "$RUNNER_TEMP/download"

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "name": "vivia-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "assets": {
     "excerpt.js": {
       "path": "packages/parser/excerpt.js",
@@ -32,6 +32,18 @@
       "export": "./model/schemas/epistemic-seed.schema.json",
       "bytes": 1490,
       "sha256": "a62120fbfdb14835c74f9172dd2d3a84c8acb4ec4943b1a1f9d062164304ea90"
+    },
+    "relations.js": {
+      "path": "packages/graph/relations.js",
+      "export": "./graph/relations",
+      "bytes": 800,
+      "sha256": "9a34bf59af30ef79a0177d63ce2e729cc9c2345875e2da8624ba15b22cf012fd"
+    },
+    "connections.js": {
+      "path": "packages/graph/connections.js",
+      "export": "./graph/connections",
+      "bytes": 2561,
+      "sha256": "8a59ea0fc957c15f0a5d72789714970d0c3b4b2ab3ce449f037b40621078f5b5"
     }
   }
 }
