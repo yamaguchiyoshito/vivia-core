@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "name": "vivia-core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "assets": {
     "excerpt.js": {
       "path": "packages/parser/excerpt.js",
@@ -44,6 +44,18 @@
       "export": "./graph/connections",
       "bytes": 2561,
       "sha256": "8a59ea0fc957c15f0a5d72789714970d0c3b4b2ab3ce449f037b40621078f5b5"
+    },
+    "public-page.js": {
+      "path": "packages/cosense/public-page.js",
+      "export": "./cosense/public-page",
+      "bytes": 1092,
+      "sha256": "b802bf21e422be767dad1939c4546e279c451e9802d7e9d24fc0d9467ac287a2"
+    },
+    "public-reader.mjs": {
+      "path": "packages/cosense/node/public-reader.mjs",
+      "export": "./cosense/node/public-reader",
+      "bytes": 4536,
+      "sha256": "9f2debed0655df17b8317b084bec9e4791d42d137b72ae542c1ec2f2f62fdbec"
     }
   }
 }

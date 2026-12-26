@@ -1,8 +1,8 @@
 # vivia-core
 
-vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。一文・抜粋・種子・記事間の関係を扱う。UI、DOM、通信、保存先、記事データへの依存はない。
+vivia. の知識処理をブラウザと Node.js で共有する ES モジュール。一文・抜粋・種子・記事間の関係と公開記事の匿名取得を扱う。通信は Node.js の匿名取得モジュールに限定する。UI、保存先、プロジェクト固有のデータは利用側で管理する。
 
-[リリース v0.3.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.3.0) · [配布情報](manifest.json) · [テスト](tests)
+[リリース v0.4.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.4.0) · [配布情報](manifest.json) · [テスト](tests)
 
 ## 抜粋の契約
 
@@ -29,7 +29,7 @@ routeExcerpt(rows, 180, 2) // '水面に 小さな波紋'
 
 原文は `raw.slice(start,end)` で復元する。位置は UTF-16 のコード単位、字数は Unicode コードポイント。行番号は題名を0とし、抜粋では null。JSON Schema は ID 形式や12〜80文字など単体の制約を持つ。実行時検査は従来の ID 受理範囲を維持し、出典の存在・正規化後の重複・位置と本文長・同期モード・接続先も検査する。両方の契約を [試験](tests/seeds.test.mjs) で固定した。
 
-Reader は公開対象、対象外タグ、手動指定、選定、履歴、表示時間を所有する。コアにプロジェクト固有のページ・同期状態・テスト用の実データは含めない。ブラウザ用5モジュールは単独利用可能。Node コンパイラは `../../model/seeds.js` を相対参照する。
+Reader は公開対象、対象外タグ、手動指定、選定、履歴、表示時間を所有する。コアにプロジェクト固有のページ・同期状態・テスト用の実データは含めない。ブラウザ用6モジュールは単独利用可能。Node コンパイラは `../../model/seeds.js` を相対参照する。
 
 ## 有向リンクと引用
 
@@ -49,8 +49,27 @@ outgoing.get('a').get('b') // ['line1','光が','水面','に届く']
 - `citation` は題名とコード・表の内容を飛ばし、最初に一致したリンクの行ID、左64単位、元のラベル、右96単位を返す。位置は UTF-16 単位。該当行がない場合は null で、リンク自体を維持する。
 - `buildRelations` は入力を変更せず書架順にページを複製し、ID索引、被リンク集合、出典別の有向リンクを作る。被リンク集合は入力の linked を引き継ぐ。閲覧可否、類似度、記事の取得、表示、履歴は利用側が決める。
 
+## Cosense 公開データの匿名取得
+
+[public-reader.mjs](packages/cosense/node/public-reader.mjs) は Node.js 22 から公開ページの一覧、題名・リンク索引、本文を取得する。通信先は scrapbox.io で、プロジェクトと User-Agent は利用側が指定する。以下は呼び出し例。試験時は `fetcher` と `delay` を差し替える。
+
+```js
+import {createPublicReader} from 'vivia-core/cosense/node/public-reader'
+import {fetchLines} from 'vivia-core/cosense/public-page'
+
+const reader = createPublicReader({project, userAgent})
+const pages = await reader.listPages()
+const links = await reader.listLinks()
+const lines = await fetchLines(pages.get(id), {project, get: reader.fetchJSON})
+```
+
+- 許可した公開パスだけに GET を送る。資格情報を送信せず、リダイレクトを拒否する。各試行のタイムアウトは30秒。429・5xx・通信失敗・JSON解析失敗時は初回を含め最大4回。通常の待機は1・2・4秒、Retry-After が正の秒数なら最大60秒。ほかの4xxは直ちに中止する。
+- 一覧とリンク索引は最大各1,000回、続きの取得前に350ミリ秒待機する。空・件数不一致の一覧、重複ID、不正なメタデータ、循環カーソルはエラーにする。ページ一覧と索引の突合、同期終了時の再確認、保存判断は利用側の責務。
+- [public-page.js](packages/cosense/public-page.js) の `fetchLines` は書架向けにID・題名・更新時刻と各行のID・本文を確認する。種子同期では `publicPagePath` を用いて本文を取得し、別途コミットIDを検査する。
+- [合成試験](tests/public-reader.test.mjs) は通信を発生させず、異常時の停止、待機時間、プロジェクト分離を確認する。
+
 ## 配布と更新
 
 Node.js 22 で `npm ci --ignore-scripts`、`npm test` を実行する。Ajv はスキーマの試験だけで使う。更新時は package.json と package-lock.json の版をそろえ、`npm run manifest` で配布情報を再生成する。
 
-main の配布対象更新時に CI が GitHub Releases に7ファイルと manifest.json、SHA256SUMS を公開し、再ダウンロードして全バイトを照合する。既存リリースは上書きしない。利用側は版、コミット、配布ファイルのハッシュを固定する。ダウンロード後に `sha256sum -c SHA256SUMS` で確認し、manifest.json の各 `assets[file].path` に配置する。v0.1.0 の抜粋単独配布は継続利用できる。
+main の配布対象更新時に CI が GitHub Releases に9ファイルと manifest.json、SHA256SUMS を公開し、再ダウンロードして全バイトを照合する。既存リリースは上書きしない。利用側は版、コミット、配布ファイルのハッシュを固定する。ダウンロード後に `sha256sum -c SHA256SUMS` で確認し、manifest.json の各 `assets[file].path` に配置する。v0.1.0 の抜粋単独配布は継続利用できる。

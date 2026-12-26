@@ -1,6 +1,6 @@
 {
   "name": "vivia-core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -10,7 +10,9 @@
     "./parser/node/seed-compiler": "./packages/parser/node/seed-compiler.mjs",
     "./model/schemas/epistemic-seed.schema.json": "./packages/model/schemas/epistemic-seed.schema.json",
     "./graph/relations": "./packages/graph/relations.js",
-    "./graph/connections": "./packages/graph/connections.js"
+    "./graph/connections": "./packages/graph/connections.js",
+    "./cosense/public-page": "./packages/cosense/public-page.js",
+    "./cosense/node/public-reader": "./packages/cosense/node/public-reader.mjs"
   },
   "scripts": {
     "manifest": "node tools/manifest.mjs --write",
